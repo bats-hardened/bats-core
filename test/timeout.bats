@@ -49,3 +49,12 @@ bats_require_minimum_version 1.5.0
   echo Took $SECONDS seconds
   (( SECONDS < DURATION ))
 }
+
+@test "timeout should not hold up faster (failing) tests (#1206)" {
+  SECONDS=0
+  TIMEOUT=10
+  reentrant_run -1 env BATS_TEST_TIMEOUT=$TIMEOUT bats "$BATS_TEST_DIRNAME/fixtures/bats/failing.bats"
+  [[ "$output" == *'not ok 1 a failing test'* ]] || false
+  echo "Took $SECONDS seconds"
+  ((SECONDS < TIMEOUT)) || false
+}
